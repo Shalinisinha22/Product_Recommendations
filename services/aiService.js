@@ -6,8 +6,11 @@ const genAI = new GoogleGenerativeAI(API_CONFIG.GEMINI_API_KEY);
 
 export const getRecommendations = async (userQuery, productCatalog) => {
   try {
+    console.log('Getting recommendations for query:', userQuery);
+    console.log('Product catalog size:', productCatalog.length);
+    
     // Get the generative model
-    const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
+    const model = genAI.getGenerativeModel({ model: API_CONFIG.GEMINI_MODEL });
 
     // Create a detailed prompt for the AI
     const prompt = createRecommendationPrompt(userQuery, productCatalog);
@@ -17,11 +20,15 @@ export const getRecommendations = async (userQuery, productCatalog) => {
     const response = await result.response;
     const text = response.text();
 
+    console.log('AI Response:', text);
+
     // Parse the AI response
-    return parseAIResponse(text, productCatalog);
+    return parseAIResponse(text, productCatalog, userQuery);
   } catch (error) {
     console.error('Error calling Gemini API:', error);
-    throw new Error('Failed to get AI recommendations');
+    console.log('Falling back to keyword-based recommendations');
+    // Use fallback system instead of throwing error
+    return getFallbackRecommendations(userQuery, productCatalog);
   }
 };
 
@@ -38,7 +45,8 @@ Please provide your recommendations in the following JSON format:
 {
   "recommendations": [
     {
-      "productId": [product_id],
+      "brand": "[brand_name]",
+      "product_name": "[product_name]",
       "reasoning": "[Detailed explanation of why this product matches the user's needs, highlighting specific features and specifications that align with their requirements]"
     }
   ]
@@ -57,7 +65,7 @@ Return only the JSON response, no additional text.
 `;
 };
 
-const parseAIResponse = (aiResponse, productCatalog) => {
+const parseAIResponse = (aiResponse, productCatalog, userQuery) => {
   try {
     // Clean the response to extract JSON
     const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
@@ -74,9 +82,11 @@ const parseAIResponse = (aiResponse, productCatalog) => {
     // Map the recommendations to actual product objects
     const recommendations = parsedResponse.recommendations
       .map(rec => {
-        const product = productCatalog.find(p => p.id === rec.productId);
+        const product = productCatalog.find(p => 
+          p.brand === rec.brand && p.product_name === rec.product_name
+        );
         if (!product) {
-          console.warn(`Product with ID ${rec.productId} not found in catalog`);
+          console.warn(`Product with brand "${rec.brand}" and name "${rec.product_name}" not found in catalog`);
           return null;
         }
         return {
@@ -100,18 +110,18 @@ const getFallbackRecommendations = (userQuery, productCatalog) => {
   const scoredProducts = productCatalog.map(product => {
     let score = 0;
     
-    // Score based on keyword matching
+    // Score based on keyword matching for health and wellness products
     const keywords = {
-      'lightweight': ['light', 'lightweight', 'portable', 'travel'],
-      'battery': ['battery', 'long battery', 'battery life'],
-      'performance': ['fast', 'performance', 'powerful', 'speed'],
-      'gaming': ['gaming', 'game', 'graphics'],
-      'business': ['business', 'professional', 'work'],
+      'hair': ['hair', 'scalp', 'growth', 'therapy'],
+      'massage': ['massage', 'relaxation', 'stress', 'tension'],
+      'pain': ['pain', 'relief', 'therapy', 'comfort'],
+      'health': ['health', 'wellness', 'monitor', 'tracking'],
+      'portable': ['portable', 'travel', 'compact', 'mobile'],
       'budget': ['cheap', 'affordable', 'budget', 'inexpensive']
     };
 
-    // Check product features and specifications
-    const productText = `${product.name} ${product.description} ${product.features.join(' ')} ${JSON.stringify(product.specifications)}`.toLowerCase();
+    // Check product text for keyword matches
+    const productText = `${product.brand} ${product.product_name} ${product.description} ${product.category}`.toLowerCase();
 
     Object.entries(keywords).forEach(([category, words]) => {
       if (words.some(word => query.includes(word))) {
@@ -121,23 +131,22 @@ const getFallbackRecommendations = (userQuery, productCatalog) => {
       }
     });
 
-    // Specific scoring logic
-    if (query.includes('lightweight') || query.includes('travel')) {
-      if (product.specifications.weight && parseFloat(product.specifications.weight) < 3.0) {
-        score += 15;
-      }
+    // Direct keyword matching in product text
+    if (productText.includes(query)) {
+      score += 20;
     }
 
-    if (query.includes('battery')) {
-      if (product.specifications.batteryLife && parseInt(product.specifications.batteryLife) > 12) {
-        score += 15;
-      }
+    // Category matching
+    if (query.includes('hair') && product.category.toLowerCase().includes('wellness')) {
+      score += 15;
     }
 
-    if (query.includes('gaming')) {
-      if (product.features.some(f => f.toLowerCase().includes('gaming'))) {
-        score += 20;
-      }
+    if (query.includes('massage') && productText.includes('massage')) {
+      score += 15;
+    }
+
+    if (query.includes('pain') && productText.includes('pain')) {
+      score += 15;
     }
 
     return { product, score };

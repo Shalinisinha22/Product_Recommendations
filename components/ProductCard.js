@@ -54,7 +54,7 @@ const ProductCard = ({ product, reasoning, rank }) => {
           </View>
         </View>
         <View style={styles.titleContainer}>
-          <Text style={styles.productName}>{product.name}</Text>
+          <Text style={styles.productName}>{product.product_name}</Text>
           <Text style={styles.brand}>{product.brand}</Text>
         </View>
         <Text style={styles.price}>{formatPrice(product.price)}</Text>
@@ -64,35 +64,10 @@ const ProductCard = ({ product, reasoning, rank }) => {
         <Text style={styles.description}>{product.description}</Text>
       </View>
 
-      <View style={styles.featuresContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {product.features.slice(0, 4).map((feature, index) => (
-            <View key={index} style={styles.featureTag}>
-              <Text style={styles.featureText}>{feature}</Text>
-            </View>
-          ))}
-          {product.features.length > 4 && (
-            <View style={styles.featureTag}>
-              <Text style={styles.featureText}>+{product.features.length - 4} more</Text>
-            </View>
-          )}
-        </ScrollView>
-      </View>
-
-      <View style={styles.specsContainer}>
-        <View style={styles.specRow}>
-          <View style={styles.specItem}>
-            <Ionicons name="battery-half" size={16} color="rgba(255, 255, 255, 0.7)" />
-            <Text style={styles.specText}>{product.specifications.batteryLife}</Text>
-          </View>
-          <View style={styles.specItem}>
-            <Ionicons name="resize" size={16} color="rgba(255, 255, 255, 0.7)" />
-            <Text style={styles.specText}>{product.specifications.screenSize}</Text>
-          </View>
-          <View style={styles.specItem}>
-            <Ionicons name="hardware-chip" size={16} color="rgba(255, 255, 255, 0.7)" />
-            <Text style={styles.specText}>{product.specifications.processor}</Text>
-          </View>
+      <View style={styles.categoryContainer}>
+        <View style={styles.categoryTag}>
+          <Ionicons name="medical" size={16} color="rgba(255, 255, 255, 0.7)" />
+          <Text style={styles.categoryText}>{product.category}</Text>
         </View>
       </View>
 
@@ -178,36 +153,22 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.9)',
     lineHeight: 20,
   },
-  featuresContainer: {
+  categoryContainer: {
     marginBottom: 12,
   },
-  featureTag: {
+  categoryTag: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 8,
     borderRadius: 16,
-    marginRight: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
   },
-  featureText: {
+  categoryText: {
     color: '#ffffff',
     fontSize: 12,
     fontWeight: '500',
-  },
-  specsContainer: {
-    marginBottom: 12,
-  },
-  specRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  specItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  specText: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
     marginLeft: 6,
   },
   reasoningButton: {

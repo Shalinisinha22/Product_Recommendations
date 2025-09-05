@@ -21,7 +21,7 @@ const QueryInput = ({ query, setQuery, onSearch, onClear, loading }) => {
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.textInput}
-          placeholder="e.g., I need a lightweight laptop for travel with long battery life"
+          placeholder="e.g., I need a hair growth device or massage tool for relaxation"
           placeholderTextColor="rgba(255, 255, 255, 0.7)"
           value={query}
           onChangeText={setQuery}

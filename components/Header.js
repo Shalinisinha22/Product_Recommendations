@@ -8,9 +8,9 @@ const Header = () => {
       <View style={styles.iconContainer}>
         <Ionicons name="search" size={32} color="#ffffff" />
       </View>
-      <Text style={styles.title}>AI Product Finder</Text>
+      <Text style={styles.title}>AI Health & Wellness Finder</Text>
       <Text style={styles.subtitle}>
-        Describe what you need and get personalized recommendations
+        Describe what you need and get personalized health & wellness recommendations
       </Text>
     </View>
   );
